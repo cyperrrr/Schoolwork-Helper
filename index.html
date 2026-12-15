@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>School Control Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="School"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#070b1a;--tx:#f2f5ff;--mu:#9aa4c4;--gl:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.16);--ac:#4d8dff;--ac2:#8a6bff;--ok:#34d6a0;--sh:0 10px 40px rgba(0,0,0,.45);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#e8eefc;--tx:#111830;--mu:#5b6685;--gl:rgba(255,255,255,.55);--gl2:rgba(255,255,255,.85);--bd:rgba(255,255,255,.95);--sh:0 10px 40px rgba(60,80,140,.18);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--tx);background:radial-gradient(60% 40% at 15% 0%,rgba(77,141,255,.35),transparent),radial-gradient(50% 40% at 100% 30%,rgba(138,107,255,.28),transparent),var(--bg);background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+#app{max-width:980px;margin:0 auto;padding:18px 16px 120px}
+.g{background:var(--gl);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.25);padding:16px;margin-bottom:14px}
+h1{font-size:26px;margin:0 0 2px;font-weight:700;letter-spacing:-.4px}h2{font-size:17px;margin:0 0 10px;font-weight:650}.mu{color:var(--mu)}.sm{font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:6px;border-radius:30px;background:var(--gl2);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);border:1px solid var(--bd);box-shadow:var(--sh)}
+nav button{border:0;background:none;color:var(--mu);padding:8px 13px;border-radius:24px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;transition:.25s}nav button b{font-size:19px;font-weight:400}
+nav button.on{color:var(--tx);background:linear-gradient(135deg,rgba(77,141,255,.55),rgba(138,107,255,.4))}
+@media(min-width:900px){nav{left:16px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}#app{padding-left:96px}}
+.mc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);padding:9px 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s,background .3s,box-shadow .3s;white-space:nowrap}
+.mc:hover{background:var(--gl2)}.mc:active{transform:scale(.95)}.mc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mc.on{background:linear-gradient(135deg,rgba(52,214,160,.55),rgba(77,141,255,.45));box-shadow:0 0 22px rgba(52,214,160,.35),inset 0 1px 0 rgba(255,255,255,.4)}.mc.on svg{fill:rgba(255,255,255,.35)}.mc.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.08)}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.li:first-of-type{border-top:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.bar{height:8px;border-radius:9px;background:var(--gl2);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.pill{border:1px solid var(--bd);background:var(--gl);color:var(--tx);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}.pill.on{background:linear-gradient(135deg,rgba(77,141,255,.6),rgba(138,107,255,.5))}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}.chip{border:1px solid var(--bd);background:var(--gl);color:var(--mu);border-radius:12px;padding:8px 0;font:inherit;font-size:12px;cursor:pointer}.chip.on{color:var(--tx);background:rgba(52,214,160,.35)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal div{padding:6px 0;border-radius:12px;min-height:46px;font-size:13px}.cal .c{cursor:pointer;background:var(--gl)}.cal .off{opacity:.4}.cal .sel{outline:2px solid var(--ac)}.cal .td{background:rgba(77,141,255,.35)}.cal small{display:block;line-height:8px}.cal small i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 1px}
+input,select,textarea{background:var(--gl);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:8px 10px;font:inherit;max-width:100%}input[type=number]{width:84px}textarea{width:100%;min-height:90px;font-size:12px}
+.tg{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;max-width:92vw}.tg .g{padding:10px 16px;margin:0;border-radius:18px}
+.btn{border:1px solid var(--bd);background:linear-gradient(135deg,rgba(77,141,255,.6),rgba(138,107,255,.5));color:var(--tx);border-radius:14px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.d{background:rgba(255,80,80,.35)}
+
+body{font-family:-apple-system,"SF Pro Display",BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+body::before{width:60vmax;height:60vmax;left:-22vmax;top:-22vmax;background:radial-gradient(circle,#2f6bff,transparent 65%);animation:fl 22s ease-in-out infinite alternate}
+body::after{width:55vmax;height:55vmax;right:-20vmax;bottom:-18vmax;background:radial-gradient(circle,#8a4bff,transparent 65%);animation:fl 28s ease-in-out infinite alternate-reverse}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+:root[data-theme=light] body::before,:root[data-theme=light] body::after{opacity:.3}
+h1{font-size:34px;font-weight:800;letter-spacing:-1px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);font-weight:650}
+.big{background:linear-gradient(180deg,var(--tx) 30%,var(--mu));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.g{position:relative;border-radius:30px;padding:18px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.05)}
+.g::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.15),transparent 55%)}
+.g>*{position:relative}
+:root[data-theme=light] .g{background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.45));border-color:rgba(255,255,255,.95);box-shadow:0 18px 50px rgba(70,90,150,.18),inset 0 1px 0 #fff}
+.enter .g{animation:up .55s cubic-bezier(.2,.8,.2,1) both}.enter .g:nth-child(3){animation-delay:.06s}.enter .g:nth-child(4){animation-delay:.12s}.enter .g:nth-child(n+5){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.g.row>svg{filter:drop-shadow(0 0 12px rgba(110,130,255,.6))}
+.li{padding:13px 0;border-top:1px solid rgba(255,255,255,.1)}:root[data-theme=light] .li{border-top-color:rgba(60,80,140,.12)}
+.dot{width:10px;height:10px;box-shadow:0 0 10px rgba(255,255,255,.35)}
+.mc{min-height:44px;padding:11px 18px;font-size:14px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.2)}
+.mc:hover{transform:translateY(-1px)}.mc:active{transform:scale(.95)}
+.mc.on{background:linear-gradient(145deg,rgba(52,214,160,.7),rgba(77,141,255,.55));box-shadow:0 0 26px rgba(52,214,160,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.bar{height:10px}.bar i{background-image:linear-gradient(180deg,rgba(255,255,255,.4),transparent)!important}
+nav{width:min(420px,calc(100vw - 24px));justify-content:space-around;padding:8px;border-radius:36px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+nav button{flex:1;padding:9px 4px;font-size:10.5px;letter-spacing:.2px}nav button.on{box-shadow:0 4px 20px rgba(77,141,255,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+@media(min-width:900px){nav{width:auto}nav button{flex:none;padding:10px 14px}}
+.chip{border-radius:14px;padding:9px 0}.chip.on{background:linear-gradient(145deg,rgba(52,214,160,.55),rgba(77,141,255,.4))}
+.cal div{border-radius:15px;min-height:50px}.cal .td{background:linear-gradient(145deg,rgba(77,141,255,.55),rgba(138,107,255,.4))}
+.pill{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+</style></head><body><div id="app"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
+<script>
+const $=q=>document.querySelector(q),P=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()),pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const ad=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)},TD=()=>ds(new Date()),fm=(s,o)=>pd(s).toLocaleDateString('en-US',o||{month:'short',day:'numeric'});
+const tf=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+P(m)+' '+(h<12?'AM':'PM')};
+const SUBS=[['ss','Social Studies',209,13,'#5ac8fa'],['la','Language Arts',252,10,'#bf5af2'],['sc','Science',197,7,'#30d5a0'],['ma','Math',213,7,'#ff9f5a']];
+const DEF=()=>({set:{start:'2026-12-21',deadline:'2027-05-31',h1:'12:00',h2:'14:00',days:[1,2,3,4,5],work:0,rem:true,remMin:10,theme:'dark'},subs:Object.fromEntries(SUBS.map(([id,name,total,pc,col])=>{const n=Math.round(total*pc/100),done={};for(let i=1;i<=n;i++)done[i]='';return[id,{name,total,col,done}]}))});
+let mem=null;function load(){try{const r=localStorage.getItem('scc1');if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set)return j}}catch(e){}return mem||DEF()}
+let S=load(),tab='home',selSub='ss',last='',cm=(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()]})(),selD=TD(),conf=0,msg='';
+function save(){mem=S;try{localStorage.setItem('scc1',JSON.stringify(S))}catch(e){}}
+const ids=()=>Object.keys(S.subs),cnt=i=>Object.keys(S.subs[i].done).length,rem=i=>Math.max(0,S.subs[i].total-cnt(i));
+const isStudy=s=>S.set.days.includes(pd(s).getDay())&&s>=S.set.start&&s<=S.set.deadline;
+function nextStudy(s){for(let i=0;i<500;i++){if(isStudy(s))return s;s=ad(s,1)}return null}
+function countStudy(a,b){let c=0;for(let d=a;d<=b;d=ad(d,1))if(isStudy(d))c++;return c}
+function on(date){const o=[];ids().forEach(i=>{for(const n in S.subs[i].done)if(S.subs[i].done[n]===date)o.push([i,+n])});return o}
+function undone(i,k){const o=[];for(let n=1;n<=S.subs[i].total&&o.length<k;n++)if(!(n in S.subs[i].done))o.push(n);return o}
+function plan(){const t=TD(),day=isStudy(t)?t:nextStudy(t);if(!day)return{day:null,items:[],per:0,left:0};
+const left=Math.max(1,countStudy(day,S.set.deadline)),dt={},rb={};let tot=0;ids().forEach(i=>{dt[i]=Object.values(S.subs[i].done).filter(v=>v===t).length;rb[i]=rem(i)+dt[i];tot+=rb[i]});
+const per=S.set.work>0?S.set.work:Math.ceil(tot/left),q={};let a=0;const fr=[];
+ids().forEach(i=>{const x=tot?per*rb[i]/tot:0;q[i]=Math.min(rb[i],Math.floor(x));a+=q[i];fr.push([x-Math.floor(x),i])});
+fr.sort((x,y)=>y[0]-x[0]);for(const[,i]of fr){if(a>=per)break;if(q[i]<rb[i]){q[i]++;a++}}
+const L={};ids().forEach(i=>{const d=Object.entries(S.subs[i].done).filter(e=>e[1]===t).map(e=>+e[0]).sort((x,y)=>x-y);L[i]=d.concat(undone(i,Math.max(0,q[i]-d.length))).map(n=>({id:i,n}))});
+const items=[];for(let k=0;ids().some(i=>L[i][k]);k++)ids().forEach(i=>{if(L[i][k])items.push(L[i][k])});return{day,items,per,left}}
+const wk=s=>{const d=pd(s),w=(d.getDay()+6)%7;return ad(s,-w)};
+function allDates(){const m={};ids().forEach(i=>Object.values(S.subs[i].done).forEach(v=>{if(v)m[v]=(m[v]||0)+1}));return m}
+function streaks(){const m=allDates(),t=TD();let cur=0,d=t;if(!m[d])d=ad(d,-1);for(let i=0;i<500;i++){if(m[d])cur++;else if(isStudy(d))break;d=ad(d,-1)}
+const ks=Object.keys(m).sort();let best=0,run=0;if(ks.length)for(let x=ks[0];x<=t;x=ad(x,1)){if(m[x]){run++;best=Math.max(best,run)}else if(isStudy(x)&&x<t)run=0}return{cur,best}}
+function est(){const tr=ids().reduce((a,i)=>a+rem(i),0);if(!tr)return{d:null,rate:0};const m=allDates(),ks=Object.keys(m).sort(),tot=ks.reduce((a,k)=>a+m[k],0);
+const days=ks.length?Math.max(1,countStudy(ks[0],TD())):0,rate=tot&&days?tot/days:(S.set.work||7),need=Math.ceil(tr/rate);let d=TD()>S.set.start?TD():S.set.start,c=0;
+for(let i=0;i<3000;i++){if(S.set.days.includes(pd(d).getDay())){c++;if(c>=need)break}d=ad(d,1)}return{d,rate}}
+function tog(i,n){const o=S.subs[i].done;if(n in o)delete o[n];else o[n]=TD();save();last=i+':'+n;render()}
+const CK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
+const btn=(i,n)=>{const d=n in S.subs[i].done,k=i+':'+n;return`<button class="mc ${d?'on':''} ${last===k?'pop':''}" data-t="${k}">${CK}<span>${d?'Completed':'Mark Complete'}</span></button>`};
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const ring=(p,sz=150)=>{const r=sz/2-12,c=2*Math.PI*r;return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><defs><linearGradient id="rg"><stop offset="0" stop-color="#4d8dff"/><stop offset="1" stop-color="#8a6bff"/></linearGradient></defs><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(150,160,200,.25)" stroke-width="12"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${sz/2} ${sz/2})" style="transition:stroke-dashoffset .7s"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" fill="currentColor" font-size="${sz/5}" font-weight="700">${p}%</text></svg>`};
+const bars=(v,l)=>{const n=v.length,mx=Math.max(1,...v),w=320/n;return`<svg viewBox="0 0 320 120" width="100%">${v.map((x,k)=>`<rect x="${k*w+3}" y="${95-x/mx*80}" width="${w-6}" height="${x/mx*80}" rx="5" fill="url(#rg)"/><text x="${k*w+w/2}" y="${90-x/mx*80}" text-anchor="middle" font-size="9" fill="currentColor">${x||''}</text><text x="${k*w+w/2}" y="112" text-anchor="middle" font-size="8" fill="#9aa4c4">${l[k]}</text>`).join('')}</svg>`};
+const sbar=i=>`<div class="bar"><i style="width:${pc(cnt(i),S.subs[i].total)}%;background:${S.subs[i].col}"></i></div>`;
+function item(x){return`<div class="li"><div><span class="dot" style="background:${S.subs[x.id].col}"></span><b>${S.subs[x.id].name}</b><div class="mu sm">Lesson ${x.n}</div></div>${btn(x.id,x.n)}</div>`}
+function home(){const t=TD(),h=new Date().getHours(),p=plan(),T=ids().reduce((a,i)=>a+S.subs[i].total,0),D=ids().reduce((a,i)=>a+cnt(i),0),dd=Math.ceil((pd(S.set.deadline)-pd(t))/864e5),td=on(t).length;
+const w=wk(t);let wc=0;const m=allDates();for(let k=0;k<7;k++)wc+=m[ad(w,k)]||0;const st=streaks();
+const open=p.items.filter(x=>!(x.n in S.subs[x.id].done)).length,sess=p.day;
+return`<h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h1><div class="mu" style="margin-bottom:14px">${fm(t,{weekday:'long',month:'long',day:'numeric'})} · ${dd>0?dd+' days to '+fm(S.set.deadline,{month:'short',day:'numeric',year:'numeric'}):'Deadline reached'}</div>
+<div class="grid"><div class="g row" style="justify-content:space-around">${ring(pc(D,T))}<div><div class="mu sm">Completed</div><div class="big">${D}</div><div class="mu sm">Remaining</div><div class="big">${T-D}</div></div></div>
+<div class="g"><div class="row"><h2>${isStudy(t)?'Today’s assignments':'Day off · next up'}</h2><span class="mu sm">${p.day?tf(S.set.h1)+'–'+tf(S.set.h2):''}</span></div>${p.items.length?p.items.map(item).join(''):'<div class="mu">Nothing assigned. Check your dates in Settings.</div>'}${!isStudy(t)&&p.day?'<div class="mu sm" style="margin-top:8px">Today is off. Finishing these early counts as getting ahead.</div>':''}</div></div>
+<div class="grid"><div class="g"><h2>This week</h2><div class="big">${wc}</div><div class="mu sm">lessons · ${td} today</div></div>
+<div class="g"><h2>Streak</h2><div class="big">${st.cur} 🔥</div><div class="mu sm">Longest ${st.best} · weekends never break it</div></div>
+<div class="g"><h2>Next study session</h2><div class="big" style="font-size:20px">${sess?(sess===t?'Today':fm(sess,{weekday:'long',month:'short',day:'numeric'})):'None scheduled'}</div><div class="mu sm">${tf(S.set.h1)}–${tf(S.set.h2)}</div></div>
+<div class="g"><h2>Reminders</h2><div class="sm">${S.set.rem?'Study alert at '+S.set.remMin+' min before '+tf(S.set.h1)+'.':'Reminders are off.'}</div><div class="mu sm" style="margin-top:4px">${isStudy(t)&&open?open+' assigned lessons still open today.':'Nothing unfinished right now.'}</div></div></div>`}
+function classes(){const i=selSub,s=S.subs[i],h={};Object.values(s.done).forEach(v=>{if(v)h[v]=(h[v]||0)+1});const hk=Object.keys(h).sort().reverse().slice(0,8);
+return`<h1>Classes</h1><div class="pills">${ids().map(k=>`<button class="pill ${k===i?'on':''}" data-sub="${k}">${S.subs[k].name}</button>`).join('')}</div>
+<div class="g"><div class="row"><h2 style="font-size:17px;color:var(--tx);text-transform:none;letter-spacing:0">${s.name}</h2><div class="big">${pc(cnt(i),s.total)}%</div></div>${sbar(i)}<div class="row sm mu" style="margin-top:8px"><span>${cnt(i)} done</span><span>${rem(i)} left</span><span>${s.total} total</span></div></div>
+<div class="grid"><div class="g"><h2>Up next</h2>${undone(i,6).map(n=>`<div class="li"><span>Lesson ${n}</span>${btn(i,n)}</div>`).join('')||'<div class="mu">All lessons complete.</div>'}</div>
+<div class="g"><h2>Completion history</h2>${hk.map(k=>`<div class="li"><span>${fm(k,{weekday:'short',month:'short',day:'numeric'})}</span><b>${h[k]} lessons</b></div>`).join('')||'<div class="mu">Nothing logged yet. Today’s completions will appear here.</div>'}</div></div>
+<div class="g"><h2>All lessons <span class="mu sm">tap to toggle</span></h2><div class="chips">${Array.from({length:s.total},(_,k)=>k+1).map(n=>`<button class="chip ${n in s.done?'on':''}" data-t="${i}:${n}">${n}</button>`).join('')}</div></div>`}
+function calendar(){const[y,mo]=cm,f=new Date(y,mo,1).getDay(),dm=new Date(y,mo+1,0).getDate(),t=TD(),m={};ids().forEach(i=>{for(const n in S.subs[i].done){const v=S.subs[i].done[n];if(v){(m[v]=m[v]||new Set()).add(i)}}});
+let c=['S','M','T','W','T','F','S'].map(x=>`<div class="mu sm">${x}</div>`).join('')+'<div></div>'.repeat(f);
+for(let d=1;d<=dm;d++){const s=y+'-'+P(mo+1)+'-'+P(d);c+=`<div class="c ${isStudy(s)?'':'off'} ${s===selD?'sel':''} ${s===t?'td':''}" data-d="${s}">${d}<small>${m[s]?[...m[s]].map(i=>`<i style="background:${S.subs[i].col}"></i>`).join(''):'&nbsp;'}</small></div>`}
+const dn=on(selD),p=plan();
+return`<h1>Calendar</h1><div class="g"><div class="row" style="margin-bottom:10px"><button class="pill" data-cm="-1">‹</button><h2 style="font-size:17px;color:var(--tx);text-transform:none;letter-spacing:0">${new Date(y,mo,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><button class="pill" data-cm="1">›</button></div><div class="cal">${c}</div><div class="mu sm" style="margin-top:8px">Dimmed days are off. Dots show subjects completed that day.</div></div>
+<div class="g"><h2 style="font-size:17px;color:var(--tx);text-transform:none;letter-spacing:0">${fm(selD,{weekday:'long',month:'long',day:'numeric'})}</h2><div class="mu sm" style="margin-bottom:6px">${isStudy(selD)?'Study session '+tf(S.set.h1)+'–'+tf(S.set.h2):selD<S.set.start?'Before your start date':selD>S.set.deadline?'After the deadline':'Day off'}</div>
+${selD===t&&p.day===t?p.items.map(item).join(''):dn.map(([i,n])=>item({id:i,n})).join('')||(isStudy(selD)&&selD>t?`<div class="mu">About ${p.per} lessons planned. Exact lessons are assigned on the day.</div>`:'<div class="mu">No lessons completed on this day.</div>')}</div>`}
+function stats(){const t=TD(),m=allDates(),T=ids().reduce((a,i)=>a+S.subs[i].total,0),D=ids().reduce((a,i)=>a+cnt(i),0),w=wk(t);let wc=0,mc=0;for(let k=0;k<7;k++)wc+=m[ad(w,k)]||0;for(const k in m)if(k.slice(0,7)===t.slice(0,7))mc+=m[k];
+const dv=[],dl=[],wv=[],wl=[];for(let k=13;k>=0;k--){const d=ad(t,-k);dv.push(m[d]||0);dl.push(pd(d).getDate())}
+for(let k=7;k>=0;k--){const s=ad(w,-7*k);let x=0;for(let j=0;j<7;j++)x+=m[ad(s,j)]||0;wv.push(x);wl.push(fm(s))}
+const e=est(),st=streaks();
+return`<h1>Statistics</h1><div class="grid"><div class="g"><h2>Overall</h2><div class="big">${pc(D,T)}%</div><div class="mu sm">${D} of ${T} lessons</div></div>
+<div class="g"><h2>Estimated finish</h2><div class="big" style="font-size:22px">${e.d?fm(e.d,{month:'short',day:'numeric',year:'numeric'}):'All done'}</div><div class="mu sm">At ${e.rate.toFixed(1)} lessons per study day${e.d&&e.d>S.set.deadline?' · behind deadline':''}</div></div>
+<div class="g"><h2>Completed</h2><div class="sm">Today <b>${(m[t]||0)}</b> · Week <b>${wc}</b> · Month <b>${mc}</b></div></div>
+<div class="g"><h2>Streak</h2><div class="sm">Current <b>${st.cur}</b> · Longest <b>${st.best}</b></div></div></div>
+<div class="g"><h2>Last 14 days</h2>${bars(dv,dl)}</div><div class="g"><h2>Weekly</h2>${bars(wv,wl)}</div>
+<div class="g"><h2>By subject</h2>${ids().map(i=>`<div style="margin-bottom:12px"><div class="row sm"><span><span class="dot" style="background:${S.subs[i].col}"></span>${S.subs[i].name}</span><span>${cnt(i)}/${S.subs[i].total} · ${pc(cnt(i),S.subs[i].total)}%</span></div>${sbar(i)}</div>`).join('')}</div>`}
+function settings(){const s=S.set,perm='Notification' in window?Notification.permission:'unsupported';
+return`<h1>Settings</h1>${msg?`<div class="g sm">${msg}</div>`:''}<div class="g"><h2>Subjects</h2>${ids().map(i=>`<div class="li"><b>${S.subs[i].name}</b><span class="sm">Total <input type="number" min="1" data-f="${i}:total" value="${S.subs[i].total}"> Done <input type="number" min="0" data-f="${i}:done" value="${cnt(i)}"></span></div>`).join('')}</div>
+<div class="g"><h2>Schedule</h2><div class="li"><span>Start date</span><input type="date" data-s="start" value="${s.start}"></div><div class="li"><span>Deadline</span><input type="date" data-s="deadline" value="${s.deadline}"></div>
+<div class="li"><span>Start / end</span><span><input type="time" data-s="h1" value="${s.h1}"> <input type="time" data-s="h2" value="${s.h2}"></span></div>
+<div class="li"><span>Lessons per day <span class="mu sm">(0 = auto)</span></span><input type="number" min="0" max="40" data-s="work" value="${s.work}"></div>
+<div class="li"><span>Study days</span><span>${['S','M','T','W','T','F','S'].map((x,k)=>`<button class="pill ${s.days.includes(k)?'on':''}" data-day="${k}">${x}</button>`).join(' ')}</span></div></div>
+<div class="g"><h2>Reminders</h2><div class="li"><span>Enabled</span><input type="checkbox" data-s="rem" ${s.rem?'checked':''}></div><div class="li"><span>Minutes before session</span><input type="number" min="0" max="120" data-s="remMin" value="${s.remMin}"></div>
+<div class="li"><span>Browser notifications: <b>${perm}</b></span>${perm==='default'?'<button class="btn" data-act="perm">Allow</button>':''}</div>
+<div class="mu sm">Reminders show in the app and as notifications while the app is open. Alerts when the app is fully closed need a push server, which free GitHub hosting doesn’t include. On iPhone, notifications also require the Home Screen install.</div></div>
+<div class="g"><h2>Appearance</h2><div class="li"><span>Theme</span><button class="btn" data-act="theme">${s.theme==='dark'?'Switch to light':'Switch to dark'}</button></div></div>
+<div class="g"><h2>Backup</h2><div class="mu sm" style="margin-bottom:6px">Copy this text to back up. Paste a backup below to restore.</div><textarea id="ex" readonly>${JSON.stringify(S)}</textarea><textarea id="im" placeholder="Paste backup here"></textarea><button class="btn" data-act="imp">Import</button></div>
+<div class="g"><h2>Add to iPhone Home Screen</h2><div class="sm">Open this page in Safari, tap Share, choose Add to Home Screen, then Add. It opens full screen without the browser bar.</div></div>
+<div class="g"><h2>Reset</h2>${conf?'<div class="sm" style="margin-bottom:8px">This erases all progress and settings.</div><button class="btn d" data-act="reset2">Yes, erase everything</button> <button class="pill" data-act="cancel">Cancel</button>':'<button class="btn d" data-act="reset">Reset progress</button>'}</div>`}
+const NAV=[['home','⌂','Home'],['classes','☰','Classes'],['cal','▦','Calendar'],['stats','◔','Stats'],['set','⚙','Settings']];
+function render(){const y=scrollY;document.documentElement.dataset.theme=S.set.theme;$('#nav').innerHTML=NAV.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><b>${i}</b>${l}</button>`).join('');
+$('#app').className=ent?'enter':'';ent=0;$('#app').innerHTML={home,classes,cal:calendar,stats,set:settings}[tab]();scrollTo(0,y);last=''}
+function toast(t){const e=$('#tg');e.innerHTML='<div class="g">'+t+'</div>';setTimeout(()=>e.innerHTML='',7000)}
+function setDone(i,n){const o=S.subs[i].done,c=cnt(i);n=Math.max(0,Math.min(n,S.subs[i].total));if(n>c){for(let k=1;Object.keys(o).length<n;k++)if(!(k in o))o[k]=''}else{const ks=Object.keys(o).map(Number).sort((a,b)=>b-a);for(let k=0;k<c-n;k++)delete o[ks[k]]}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-sub],[data-d],[data-cm],[data-day],[data-act]');if(!t)return;const D=t.dataset;
+if(D.t){const[i,n]=D.t.split(':');return tog(i,+n)}if(D.tab){tab=D.tab;ent=1;conf=0;msg='';scrollTo(0,0);return render()}if(D.sub){selSub=D.sub;return render()}if(D.d){selD=D.d;return render()}
+if(D.cm){cm[1]+=+D.cm;if(cm[1]<0){cm[1]=11;cm[0]--}if(cm[1]>11){cm[1]=0;cm[0]++}return render()}
+if(D.day){const k=+D.day,a=S.set.days;S.set.days=a.includes(k)?a.filter(x=>x!==k):a.concat(k);save();return render()}
+const a=D.act;if(a==='theme'){S.set.theme=S.set.theme==='dark'?'light':'dark'}
+if(a==='perm'){try{Notification.requestPermission().then(render)}catch(x){}return}
+if(a==='reset')conf=1;if(a==='cancel')conf=0;if(a==='reset2'){S=DEF();conf=0;msg='Progress reset.'}
+if(a==='imp'){try{const j=JSON.parse($('#im').value);if(!j||!j.subs||!j.set||!Object.values(j.subs).every(s=>s.done&&s.total>0))throw 0;S=j;msg='Backup imported.'}catch(x){msg='That backup couldn’t be read. Nothing changed.'}}
+save();render()});
+document.addEventListener('change',e=>{const t=e.target,D=t.dataset;if(D.f){const[i,k]=D.f.split(':');const v=Math.max(0,parseInt(t.value)||0);if(k==='total'){S.subs[i].total=Math.max(1,v);setDone(i,Math.min(cnt(i),S.subs[i].total))}else setDone(i,v)}
+else if(D.s){const k=D.s;S.set[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,parseInt(t.value)||0):t.value}
+else return;save();render()});
+const fired={};function tick(){if(!S.set.rem)return;const n=new Date(),t=ds(n);if(!isStudy(t))return;const m=n.getHours()*60+n.getMinutes(),[h,mi]=S.set.h1.split(':').map(Number),[h2,m2]=S.set.h2.split(':').map(Number),st=h*60+mi,en=h2*60+m2;
+if(!fired[t+'a']&&m>=st-S.set.remMin&&m<st+30){fired[t+'a']=1;note('Study session at '+tf(S.set.h1),'Your lessons are ready.')}
+if(!fired[t+'b']&&m>=en&&m<en+30){fired[t+'b']=1;const o=plan().items.filter(x=>!(x.n in S.subs[x.id].done)).length;if(o)note('Unfinished lessons',o+' assigned lessons are still open.')}}
+function note(a,b){toast('<b>'+a+'</b><br>'+b);try{if('Notification' in window&&Notification.permission==='granted')new Notification(a,{body:b})}catch(e){}}
+var ent=0;setInterval(tick,20000);tick();render();if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
