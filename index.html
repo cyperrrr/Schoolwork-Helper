@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>School Control Center</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="School"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{--bg:#070b1a;--tx:#f2f5ff;--mu:#9aa4c4;--gl:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.16);--ac:#4d8dff;--ac2:#8a6bff;--ok:#34d6a0;--sh:0 10px 40px rgba(0,0,0,.45);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -92,6 +92,25 @@ nav button{color:rgba(255,255,255,.58)}nav button.on{color:#fff}
 nav button b{display:block;width:25px;height:25px;font-size:0;line-height:0;margin-bottom:2px}
 nav button.on b{display:block}
 nav button b svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text}
+.li{gap:6px 10px;flex-wrap:wrap}
+@media(max-width:700px){#app{padding:10px 12px 104px}h1{font-size:28px}.g{padding:14px;border-radius:24px;margin-bottom:10px}.grid{gap:10px}.big{font-size:26px}.li{padding:9px 0}.mc{padding:8px 14px 8px 10px;font-size:13px;min-height:40px}.mc svg{width:18px;height:18px}.chips{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}.cal div{min-height:42px;font-size:12px}input,select,textarea{font-size:16px}input[type=number]{width:70px}nav{bottom:calc(8px + env(safe-area-inset-bottom,0px))}nav button b,nav button b svg{width:22px;height:22px}}
+
+body{background:radial-gradient(60% 40% at 15% 0%,color-mix(in srgb,var(--o1,#4d8dff) 38%,transparent),transparent),radial-gradient(50% 40% at 100% 30%,color-mix(in srgb,var(--o2,#8a6bff) 30%,transparent),transparent),var(--bg);background-attachment:fixed}
+.g{background:linear-gradient(145deg,color-mix(in srgb,var(--tint,#fff) 22%,transparent),color-mix(in srgb,var(--tint,#fff) 6%,transparent))}
+:root[data-theme=light] .g{background:linear-gradient(145deg,color-mix(in srgb,var(--tint,#fff) 85%,transparent),color-mix(in srgb,var(--tint,#fff) 45%,transparent))}
+nav{background:linear-gradient(145deg,color-mix(in srgb,var(--tint,#fff) 24%,transparent),color-mix(in srgb,var(--tint,#fff) 8%,transparent))}
+.mc.on,:root[data-theme=light] .mc.on{background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 26px color-mix(in srgb,var(--ac) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.mc.on svg path{stroke:var(--ac)}
+@keyframes gl{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 60%,transparent)}to{box-shadow:0 0 0 16px color-mix(in srgb,var(--ac) 0%,transparent)}}
+.rp{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 70%,#fff),transparent 70%)}
+.chip.on{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 60%,transparent),color-mix(in srgb,var(--ac2) 40%,transparent))}
+input[type=color]{padding:0;width:34px;height:30px;border-radius:10px;border:1px solid var(--bd);background:none}
+
+.mc .un{width:15px;height:15px;opacity:.75;margin-left:-2px}.mc.on .un path{stroke:#fff}
+@media(hover:hover){.mc.on:hover span[data-h]{font-size:0}.mc.on:hover span[data-h]::after{content:attr(data-h);font-size:13px}}
 </style></head><body><div id="app"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
 <script>
 const $=q=>document.querySelector(q),P=n=>String(n).padStart(2,'0');
@@ -100,11 +119,11 @@ const ad=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)},TD=()=>ds(
 const tf=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+P(m)+' '+(h<12?'AM':'PM')};
 const SUBS=[['ss','Social Studies',209,13,'#5ac8fa'],['la','Language Arts',252,10,'#bf5af2'],['sc','Science',197,7,'#30d5a0'],['ma','Math',213,7,'#ff9f5a']];
 const DEF=()=>({set:{start:'2026-12-21',deadline:'2027-05-31',h1:'12:00',h2:'14:00',days:[1,2,3,4,5],work:0,rem:true,remMin:10,theme:'dark'},subs:Object.fromEntries(SUBS.map(([id,name,total,pc,col])=>{const n=Math.round(total*pc/100),done={};for(let i=1;i<=n;i++)done[i]='';return[id,{name,total,col,done}]}))});
-let mem=null;function load(){try{const r=localStorage.getItem('scc1');if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set)return j}}catch(e){}return mem||DEF()}
+let mem=null;function load(){try{const r=localStorage.getItem('scc1');if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set){j.set=Object.assign(DEF().set,j.set);j.ov=j.ov||{};return j}}}catch(e){}return mem||DEF()}
 let S=load(),tab='home',selSub='ss',last='',cm=(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()]})(),selD=TD(),conf=0,msg='';
 function save(){mem=S;try{localStorage.setItem('scc1',JSON.stringify(S))}catch(e){}}
 const ids=()=>Object.keys(S.subs),cnt=i=>Object.keys(S.subs[i].done).length,rem=i=>Math.max(0,S.subs[i].total-cnt(i));
-const isStudy=s=>S.set.days.includes(pd(s).getDay())&&s>=S.set.start&&s<=S.set.deadline;
+const isStudy=s=>{if(s<S.set.start||s>S.set.deadline)return false;const o=(S.ov||{})[s];return o?o==='on':S.set.days.includes(pd(s).getDay())};
 function nextStudy(s){for(let i=0;i<500;i++){if(isStudy(s))return s;s=ad(s,1)}return null}
 function countStudy(a,b){let c=0;for(let d=a;d<=b;d=ad(d,1))if(isStudy(d))c++;return c}
 function on(date){const o=[];ids().forEach(i=>{for(const n in S.subs[i].done)if(S.subs[i].done[n]===date)o.push([i,+n])});return o}
@@ -125,7 +144,8 @@ const days=ks.length?Math.max(1,countStudy(ks[0],TD())):0,rate=tot&&days?tot/day
 for(let i=0;i<3000;i++){if(S.set.days.includes(pd(d).getDay())){c++;if(c>=need)break}d=ad(d,1)}return{d,rate}}
 function tog(i,n){const o=S.subs[i].done;if(n in o)delete o[n];else o[n]=TD();save();last=i+':'+n;render()}
 const CK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>';
-const btn=(i,n)=>{const d=n in S.subs[i].done,k=i+':'+n;return`<button class="mc ${d?'on':''} ${last===k?'pop':''}" data-t="${k}">${CK}<span>${d?'Completed':'Mark Complete'}</span></button>`};
+const UN='<svg class="un" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+const btn=(i,n)=>{const d=n in S.subs[i].done,k=i+':'+n;return`<button class="mc ${d?'on':''} ${last===k?'pop':''}" data-t="${k}">${CK}<span${d?' data-h="Undo"':''}>${d?'Completed':'Mark Complete'}</span>${d?UN:''}</button>`};
 const pc=(a,b)=>b?Math.round(a/b*100):0;
 const ring=(p,sz=150)=>{const r=sz/2-12,c=2*Math.PI*r;return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><defs><linearGradient id="rg"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--ac2)"/></linearGradient></defs><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(150,160,200,.25)" stroke-width="12"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${sz/2} ${sz/2})" style="transition:stroke-dashoffset .7s"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" fill="currentColor" font-size="${sz/5}" font-weight="700">${p}%</text></svg>`};
 const bars=(v,l)=>{const n=v.length,mx=Math.max(1,...v),w=320/n;return`<svg viewBox="0 0 320 120" width="100%"><defs><linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--ac2)"/></linearGradient></defs>${v.map((x,k)=>`<rect x="${k*w+3}" y="${95-x/mx*80}" width="${w-6}" height="${x/mx*80}" rx="5" fill="url(#rg2)"/><text x="${k*w+w/2}" y="${90-x/mx*80}" text-anchor="middle" font-size="9" fill="currentColor">${x||''}</text><text x="${k*w+w/2}" y="112" text-anchor="middle" font-size="8" fill="#9aa4c4">${l[k]}</text>`).join('')}</svg>`};
@@ -136,7 +156,7 @@ const w=wk(t);let wc=0;const m=allDates();for(let k=0;k<7;k++)wc+=m[ad(w,k)]||0;
 const open=p.items.filter(x=>!(x.n in S.subs[x.id].done)).length,sess=p.day;
 return`<h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${S.set.name?', '+S.set.name.replace(/[<>&"]/g,''):''}</h1><div class="mu" style="margin-bottom:14px">${fm(t,{weekday:'long',month:'long',day:'numeric'})} · ${dd>0?dd+' days to '+fm(S.set.deadline,{month:'short',day:'numeric',year:'numeric'}):'Deadline reached'}</div>
 <div class="grid"><div class="g row" style="justify-content:space-around">${ring(pc(D,T))}<div><div class="mu sm">Completed</div><div class="big">${D}</div><div class="mu sm">Remaining</div><div class="big">${T-D}</div></div></div>
-<div class="g"><div class="row"><h2>${isStudy(t)?'Today’s assignments':'Day off · next up'}</h2><span class="mu sm">${p.day?tf(S.set.h1)+'–'+tf(S.set.h2):''}</span></div>${p.items.length?p.items.map(item).join(''):'<div class="mu">Nothing assigned. Check your dates in Settings.</div>'}${!isStudy(t)&&p.day?'<div class="mu sm" style="margin-top:8px">Today is off. Finishing these early counts as getting ahead.</div>':''}</div></div>
+<div class="g"><div class="row"><h2>${isStudy(t)?'Today’s assignments':'Day off · next up'}</h2><span class="mu sm">${p.day?tf(S.set.h1)+'–'+tf(S.set.h2):''}</span></div>${p.items.length?p.items.map(item).join(''):'<div class="mu">Nothing assigned. Check your dates in Settings.</div>'}${!isStudy(t)&&p.day?'<div class="mu sm" style="margin-top:8px">Today is off. Finishing these early counts as getting ahead.</div>':''}${isStudy(t)?`<div style="margin-top:10px"><button class="pill" data-ov="${t}|off">Take today off</button></div>`:(S.ov||{})[t]==='off'?`<div style="margin-top:10px"><button class="pill" data-ov="${t}|clear">Restore today as a study day</button></div>`:''}</div></div>
 <div class="grid"><div class="g"><h2>This week</h2><div class="big">${wc}</div><div class="mu sm">lessons · ${td} today</div></div>
 <div class="g"><h2>Streak</h2><div class="big">${st.cur} 🔥</div><div class="mu sm">Longest ${st.best} · weekends never break it</div></div>
 <div class="g"><h2>Next study session</h2><div class="big" style="font-size:20px">${sess?(sess===t?'Today':fm(sess,{weekday:'long',month:'short',day:'numeric'})):'None scheduled'}</div><div class="mu sm">${tf(S.set.h1)}–${tf(S.set.h2)}</div></div>
@@ -153,7 +173,7 @@ for(let d=1;d<=dm;d++){const s=y+'-'+P(mo+1)+'-'+P(d);c+=`<div class="c ${isStud
 const dn=on(selD),p=plan();
 return`<h1>Calendar</h1><div class="g"><div class="row" style="margin-bottom:10px"><button class="pill" data-cm="-1">‹</button><h2 style="font-size:17px;color:var(--tx);text-transform:none;letter-spacing:0">${new Date(y,mo,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><button class="pill" data-cm="1">›</button></div><div class="cal">${c}</div><div class="mu sm" style="margin-top:8px">Dimmed days are off. Dots show subjects completed that day.</div></div>
 <div class="g"><h2 style="font-size:17px;color:var(--tx);text-transform:none;letter-spacing:0">${fm(selD,{weekday:'long',month:'long',day:'numeric'})}</h2><div class="mu sm" style="margin-bottom:6px">${isStudy(selD)?'Study session '+tf(S.set.h1)+'–'+tf(S.set.h2):selD<S.set.start?'Before your start date':selD>S.set.deadline?'After the deadline':'Day off'}</div>
-${selD===t&&p.day===t?p.items.map(item).join(''):dn.map(([i,n])=>item({id:i,n})).join('')||(isStudy(selD)&&selD>t?`<div class="mu">About ${p.per} lessons planned. Exact lessons are assigned on the day.</div>`:'<div class="mu">No lessons completed on this day.</div>')}</div>`}
+${selD===t&&p.day===t?p.items.map(item).join(''):dn.map(([i,n])=>item({id:i,n})).join('')||(isStudy(selD)&&selD>t?`<div class="mu">About ${p.per} lessons planned. Exact lessons are assigned on the day.</div>`:'<div class="mu">No lessons completed on this day.</div>')}${selD>=t&&selD>=S.set.start&&selD<=S.set.deadline?`<div style="margin-top:10px"><button class="pill" data-ov="${selD}|${isStudy(selD)?'off':'on'}">${isStudy(selD)?'Take this day off':'Make this a study day'}</button>${(S.ov||{})[selD]?` <button class="pill" data-ov="${selD}|clear">Reset</button>`:''}</div>`:''}</div>`}
 function stats(){const t=TD(),m=allDates(),T=ids().reduce((a,i)=>a+S.subs[i].total,0),D=ids().reduce((a,i)=>a+cnt(i),0),w=wk(t);let wc=0,mc=0;for(let k=0;k<7;k++)wc+=m[ad(w,k)]||0;for(const k in m)if(k.slice(0,7)===t.slice(0,7))mc+=m[k];
 const dv=[],dl=[],wv=[],wl=[];for(let k=13;k>=0;k--){const d=ad(t,-k);dv.push(m[d]||0);dl.push(pd(d).getDate())}
 for(let k=7;k>=0;k--){const s=ad(w,-7*k);let x=0;for(let j=0;j<7;j++)x+=m[ad(s,j)]||0;wv.push(x);wl.push(fm(s))}
@@ -167,10 +187,12 @@ return`<h1>Statistics</h1><div class="grid"><div class="g"><h2>Overall</h2><div 
 function settings(){const s=S.set,perm='Notification' in window?Notification.permission:'unsupported';
 return`<h1>Settings</h1>${msg?`<div class="g sm">${msg}</div>`:''}<div class="g"><h2>Personalize</h2><div class="li"><span>Your name</span><input data-s="name" value="${(s.name||'').replace(/"/g,'')}" placeholder="Optional" style="width:150px"></div>
 <div class="li"><span>Accent</span><span>${Object.keys(ACC).map(k=>`<button class="sw ${(s.accent||'blue')===k?'on':''}" data-acc="${k}" aria-label="${k}" style="background:linear-gradient(135deg,${ACC[k][0]},${ACC[k][1]})"></button>`).join('')}</span></div>
-<div class="li"><span>Background</span><select data-s="bg">${Object.keys(BG).map(k=>`<option value="${k}" ${(s.bg||'aurora')===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
+<div class="li"><span>Custom colors</span><span><input type="color" data-s="c1" value="${s.c1||ACC[s.accent||'blue'][0]}"> <input type="color" data-s="c2" value="${s.c2||ACC[s.accent||'blue'][1]}"> <button class="pill" data-act="colreset">Reset</button></span></div>
+<div class="li"><span>Glass tint</span><input type="color" data-s="tint" value="${s.tint||'#ffffff'}"></div>
+<div class="li"><span>Background</span><select data-s="bg">${Object.keys(BG).map(k=>`<option value="${k}" ${(s.bg||'match')===k?'selected':''}>${k==='match'?'Match accent':k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
 <div class="li"><span>Glass blur</span><input type="range" min="0" max="50" data-s="glass" value="${s.glass??26}"></div>
 <div class="li"><span>Animations</span><select data-s="anim">${[['full','Full'],['calm','Calm'],['off','Off']].map(([k,l])=>`<option value="${k}" ${anim()===k?'selected':''}>${l}</option>`).join('')}</select></div>
-<div class="li"><span>Compact layout</span><input type="checkbox" data-s="dense" ${s.dense?'checked':''}></div></div>
+<div class="li"><span>Compact layout</span><input type="checkbox" data-s="dense" ${s.dense?'checked':''}></div><div class="li"><span>Sounds</span><input type="checkbox" data-s="sound" ${s.sound===false?'':'checked'}></div></div>
 <div class="g"><h2>Subjects</h2>${ids().map(i=>`<div class="li"><b><input type="color" data-c="${i}" value="${S.subs[i].col}" style="width:28px;height:28px;padding:0;border:0;vertical-align:middle;margin-right:8px;background:none">${S.subs[i].name}</b><span class="sm">Total <input type="number" min="1" data-f="${i}:total" value="${S.subs[i].total}"> Done <input type="number" min="0" data-f="${i}:done" value="${cnt(i)}"></span></div>`).join('')}</div>
 <div class="g"><h2>Schedule</h2><div class="li"><span>Start date</span><input type="date" data-s="start" value="${s.start}"></div><div class="li"><span>Deadline</span><input type="date" data-s="deadline" value="${s.deadline}"></div>
 <div class="li"><span>Start / end</span><span><input type="time" data-s="h1" value="${s.h1}"> <input type="time" data-s="h2" value="${s.h2}"></span></div>
@@ -180,13 +202,14 @@ return`<h1>Settings</h1>${msg?`<div class="g sm">${msg}</div>`:''}<div class="g"
 <div class="li"><span>Browser notifications: <b>${perm}</b></span>${perm==='default'?'<button class="btn" data-act="perm">Allow</button>':''}</div>
 <div class="mu sm">Reminders show in the app and as notifications while the app is open. Alerts when the app is fully closed need a push server, which free GitHub hosting doesn’t include. On iPhone, notifications also require the Home Screen install.</div></div>
 <div class="g"><h2>Appearance</h2><div class="li"><span>Theme</span><button class="btn" data-act="theme">${s.theme==='dark'?'Switch to light':'Switch to dark'}</button></div></div>
-<div class="g"><h2>Backup</h2><div class="mu sm" style="margin-bottom:6px">Copy this text to back up. Paste a backup below to restore.</div><textarea id="ex" readonly>${JSON.stringify(S)}</textarea><textarea id="im" placeholder="Paste backup here"></textarea><button class="btn" data-act="imp">Import</button></div>
+<div class="g"><h2>Backup</h2><div class="mu sm" style="margin-bottom:6px">Copy this text to back up. Paste a backup below to restore.</div><textarea id="ex" readonly>${JSON.stringify(S)}</textarea><button class="btn" data-act="copy" style="margin-bottom:8px">Copy backup</button><textarea id="im" placeholder="Paste backup here"></textarea><button class="btn" data-act="imp">Import</button></div>
 <div class="g"><h2>Add to iPhone Home Screen</h2><div class="sm">Open this page in Safari, tap Share, choose Add to Home Screen, then Add. It opens full screen without the browser bar.</div></div>
-<div class="g"><h2>Reset</h2>${conf?'<div class="sm" style="margin-bottom:8px">This erases all progress and settings.</div><button class="btn d" data-act="reset2">Yes, erase everything</button> <button class="pill" data-act="cancel">Cancel</button>':'<button class="btn d" data-act="reset">Reset progress</button>'}</div>`}
-const ACC={blue:['#4d8dff','#8a6bff'],mint:['#34d6a0','#4d8dff'],pink:['#ff6fb5','#8a6bff'],orange:['#ff9f5a','#ff5f8a'],violet:['#8a6bff','#c06bff']},BG={aurora:['#2f6bff','#8a4bff'],sunset:['#ff6a3d','#c23bff'],forest:['#10b981','#0ea5e9'],mono:['#6b7280','#374151']};
+<div class="g"><h2>Days off &amp; extra days</h2>${Object.keys(S.ov||{}).sort().map(d=>`<div class="li"><span>${fm(d,{weekday:'short',month:'short',day:'numeric'})} · ${S.ov[d]==='off'?'Day off':'Extra study day'}</span><button class="pill" data-ov="${d}|clear">Restore</button></div>`).join('')||'<div class="mu sm">None yet. Use the buttons on Home or the Calendar to take a day off.</div>'}</div><div class="g"><h2>Reset</h2>${conf?'<div class="sm" style="margin-bottom:8px">This erases all progress and settings.</div><button class="btn d" data-act="reset2">Yes, erase everything</button> <button class="pill" data-act="cancel">Cancel</button>':'<button class="btn d" data-act="reset">Reset progress</button>'}</div>`}
+const ACC={blue:['#4d8dff','#8a6bff'],mint:['#34d6a0','#4d8dff'],pink:['#ff6fb5','#8a6bff'],orange:['#ff9f5a','#ff5f8a'],violet:['#8a6bff','#c06bff']},BG={match:0,aurora:['#2f6bff','#8a4bff'],sunset:['#ff6a3d','#c23bff'],forest:['#10b981','#0ea5e9'],mono:['#6b7280','#374151']};
 const anim=()=>S.set.anim||'full';
-function look(){const s=S.set,r=document.documentElement,a=ACC[s.accent||'blue']||ACC.blue,b=BG[s.bg||'aurora']||BG.aurora;r.dataset.theme=s.theme;r.dataset.anim=anim();r.dataset.dense=s.dense?1:0;[['--ac',a[0]],['--ac2',a[1]],['--o1',b[0]],['--o2',b[1]],['--blur',(s.glass??26)+'px']].forEach(([k,v])=>r.style.setProperty(k,v))}
-function burst(r,n){if(anim()==='off')return;const x=r.left+r.width/2,y=r.top+r.height/2,cs=['#34d6a0','#4d8dff','#8a6bff','#ffd166','#ff6fb5'];for(let k=0;k<n;k++){const p=document.createElement('i'),a=Math.random()*6.28,d=40+Math.random()*(n>20?170:70);p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:7px;height:7px;border-radius:'+(k%2?'50%':'2px')+';background:'+cs[k%5]+';z-index:50;pointer-events:none;transition:transform .85s cubic-bezier(.2,.8,.3,1),opacity .85s';document.body.appendChild(p);requestAnimationFrame(()=>{p.style.transform='translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+30)+'px) rotate('+Math.random()*360+'deg)';p.style.opacity=0});setTimeout(()=>p.remove(),950)}}
+function look(){const s=S.set,r=document.documentElement,a0=ACC[s.accent||'blue']||ACC.blue,a=[s.c1||a0[0],s.c2||a0[1]],b=(s.bg||'match')==='match'?a:(BG[s.bg]||BG.aurora);r.dataset.theme=s.theme;r.dataset.anim=anim();r.dataset.dense=s.dense?1:0;[['--ac',a[0]],['--ac2',a[1]],['--o1',b[0]],['--o2',b[1]],['--blur',(s.glass??26)+'px'],['--tint',s.tint||'#ffffff']].forEach(([k,v])=>r.style.setProperty(k,v))}
+const V=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+function burst(r,n){if(anim()==='off')return;const x=r.left+r.width/2,y=r.top+r.height/2,cs=[V('--ac'),V('--ac2'),'#fff',V('--ac'),V('--ac2')];for(let k=0;k<n;k++){const p=document.createElement('i'),a=Math.random()*6.28,d=40+Math.random()*(n>20?170:70);p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:7px;height:7px;border-radius:'+(k%2?'50%':'2px')+';background:'+cs[k%5]+';z-index:50;pointer-events:none;transition:transform .85s cubic-bezier(.2,.8,.3,1),opacity .85s';document.body.appendChild(p);requestAnimationFrame(()=>{p.style.transform='translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+30)+'px) rotate('+Math.random()*360+'deg)';p.style.opacity=0});setTimeout(()=>p.remove(),950)}}
 function polish(){if(anim()==='off')return;document.querySelectorAll('circle[stroke-dasharray]').forEach(c=>{const t=c.getAttribute('stroke-dashoffset'),tr=c.style.transition;c.style.transition='none';c.setAttribute('stroke-dashoffset',c.getAttribute('stroke-dasharray'));c.getBoundingClientRect();c.style.transition=tr;requestAnimationFrame(()=>c.setAttribute('stroke-dashoffset',t))});
 document.querySelectorAll('.bar i').forEach(b=>{const w=b.style.width;b.style.transition='none';b.style.width='0';b.getBoundingClientRect();b.style.transition='';requestAnimationFrame(()=>b.style.width=w)});
 document.querySelectorAll('.big').forEach(e=>{const m=e.textContent.match(/^(\d+)(.*)$/);if(!m)return;const to=+m[1],t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(to*(1-Math.pow(1-k,3)))+m[2];if(k<1)requestAnimationFrame(f)})(t0)})}
@@ -196,6 +219,13 @@ const set=()=>{i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'p
 if(!i.dataset.s){i.style.transition='none';set();i.getBoundingClientRect();i.style.transition='';i.dataset.s=1}else set()}
 addEventListener('resize',()=>navSync());
 document.addEventListener('pointerdown',e=>{if(anim()==='off')return;const t=e.target.closest('.mc,.btn,.pill,.chip,.sw,nav button');if(!t)return;const r=document.createElement('i');r.className='rp';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),650)});
+let AC;function snd(k){if(S.set.sound===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,q={ok:[[660,0],[880,.09]],all:[[523,0],[659,.1],[784,.2],[1047,.32]],undo:[[330,0]]}[k];q.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.35);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.4)});navigator.vibrate&&navigator.vibrate(k==='all'?[20,40,20]:15)}catch(e){}}
+function flash(m){const e=$('#tg');e.innerHTML='<div class="g">'+(m||'✓ Saved')+'</div>';clearTimeout(flash.t);flash.t=setTimeout(()=>e.innerHTML='',1400)}
+['gesturestart','gesturechange'].forEach(k=>document.addEventListener(k,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('dblclick',e=>e.preventDefault());
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const I=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
 const NAV=[['home',I('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>'),'Home'],
 ['classes',I('<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z"/><path d="M12 6.5v13"/>'),'Classes'],
@@ -206,18 +236,18 @@ function render(){const y=scrollY;look();navSync();
 $('#app').className=ent?'enter':'';var E=ent;ent=0;$('#app').innerHTML={home,classes,cal:calendar,stats,set:settings}[tab]();scrollTo(0,y);last='';if(E)polish()}
 function toast(t){const e=$('#tg');e.innerHTML='<div class="g">'+t+'</div>';setTimeout(()=>e.innerHTML='',7000)}
 function setDone(i,n){const o=S.subs[i].done,c=cnt(i);n=Math.max(0,Math.min(n,S.subs[i].total));if(n>c){for(let k=1;Object.keys(o).length<n;k++)if(!(k in o))o[k]=''}else{const ks=Object.keys(o).map(Number).sort((a,b)=>b-a);for(let k=0;k<c-n;k++)delete o[ks[k]]}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-sub],[data-d],[data-cm],[data-day],[data-act],[data-acc]');if(!t)return;const D=t.dataset;
-if(D.t){const[i,n]=D.t.split(':'),was=n in S.subs[i].done,rc=t.getBoundingClientRect();tog(i,+n);if(!was){burst(rc,16);const p=plan();if(p.items.length&&p.items.every(x=>x.n in S.subs[x.id].done)){burst({left:innerWidth/2,top:innerHeight/3,width:0,height:0},44);toast('<b>All done for today 🎉</b><br>Nice work.')}}return}if(D.tab){tab=D.tab;ent=1;conf=0;msg='';scrollTo(0,0);return render()}if(D.sub){selSub=D.sub;return render()}if(D.d){selD=D.d;return render()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-sub],[data-d],[data-cm],[data-day],[data-act],[data-acc],[data-ov]');if(!t)return;const D=t.dataset;
+if(D.t){const[i,n]=D.t.split(':'),was=n in S.subs[i].done,rc=t.getBoundingClientRect();tog(i,+n);snd(was?'undo':'ok');if(was)flash('↺ Marked incomplete');if(!was){burst(rc,16);const p=plan();if(p.items.length&&p.items.every(x=>x.n in S.subs[x.id].done)){snd('all');burst({left:innerWidth/2,top:innerHeight/3,width:0,height:0},44);toast('<b>All done for today 🎉</b><br>Nice work.')}}return}if(D.tab){tab=D.tab;ent=1;conf=0;msg='';scrollTo(0,0);return render()}if(D.sub){selSub=D.sub;return render()}if(D.d){selD=D.d;return render()}
 if(D.cm){cm[1]+=+D.cm;if(cm[1]<0){cm[1]=11;cm[0]--}if(cm[1]>11){cm[1]=0;cm[0]++}return render()}
 if(D.day){const k=+D.day,a=S.set.days;S.set.days=a.includes(k)?a.filter(x=>x!==k):a.concat(k);save();return render()}
-if(D.acc){S.set.accent=D.acc;save();return render()}const a=D.act;if(a==='theme'){S.set.theme=S.set.theme==='dark'?'light':'dark'}
+if(D.acc){S.set.accent=D.acc;delete S.set.c1;delete S.set.c2;save();return render()}if(D.ov){const[d,v]=D.ov.split('|');S.ov=S.ov||{};if(v==='clear')delete S.ov[d];else S.ov[d]=v;save();flash('✓ '+(v==='off'?'Day off set':v==='on'?'Study day added':'Restored'));return render()}const a=D.act;if(a==='theme'){S.set.theme=S.set.theme==='dark'?'light':'dark'}
 if(a==='perm'){try{Notification.requestPermission().then(render)}catch(x){}return}
-if(a==='reset')conf=1;if(a==='cancel')conf=0;if(a==='reset2'){S=DEF();conf=0;msg='Progress reset.'}
+if(a==='colreset'){delete S.set.c1;delete S.set.c2;delete S.set.tint}if(a==='copy'){try{navigator.clipboard.writeText($('#ex').value);msg='Backup copied.'}catch(x){msg='Select the text and copy it manually.'}}if(a==='reset')conf=1;if(a==='cancel')conf=0;if(a==='reset2'){S=DEF();conf=0;msg='Progress reset.'}
 if(a==='imp'){try{const j=JSON.parse($('#im').value);if(!j||!j.subs||!j.set||!Object.values(j.subs).every(s=>s.done&&s.total>0))throw 0;S=j;msg='Backup imported.'}catch(x){msg='That backup couldn’t be read. Nothing changed.'}}
 save();render()});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;if(D.c){S.subs[D.c].col=t.value}else if(D.f){const[i,k]=D.f.split(':');const v=Math.max(0,parseInt(t.value)||0);if(k==='total'){S.subs[i].total=Math.max(1,v);setDone(i,Math.min(cnt(i),S.subs[i].total))}else setDone(i,v)}
 else if(D.s){const k=D.s;S.set[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,parseInt(t.value)||0):t.value}
-else return;save();render()});
+else return;save();if(D.s==='sound')snd('ok');flash();render()});
 const fired={};function tick(){if(!S.set.rem)return;const n=new Date(),t=ds(n);if(!isStudy(t))return;const m=n.getHours()*60+n.getMinutes(),[h,mi]=S.set.h1.split(':').map(Number),[h2,m2]=S.set.h2.split(':').map(Number),st=h*60+mi,en=h2*60+m2;
 if(!fired[t+'a']&&m>=st-S.set.remMin&&m<st+30){fired[t+'a']=1;note('Study session at '+tf(S.set.h1),'Your lessons are ready.')}
 if(!fired[t+'b']&&m>=en&&m<en+30){fired[t+'b']=1;const o=plan().items.filter(x=>!(x.n in S.subs[x.id].done)).length;if(o)note('Unfinished lessons',o+' assigned lessons are still open.')}}
