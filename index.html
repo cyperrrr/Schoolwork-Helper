@@ -86,6 +86,12 @@ nav button.on b{display:inline-block;animation:nb .55s}@keyframes nb{40%{transfo
 .pill,.btn,.chip,.sw{transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .3s,box-shadow .3s}.pill:active,.btn:active,.chip:active,.sw:active{transform:scale(.93)}
 .pill.on{box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
 .rp{position:fixed;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%);pointer-events:none;z-index:40;animation:rp .6s ease-out forwards}@keyframes rp{to{transform:scale(5);opacity:0}}
+
+nav button{color:rgba(255,255,255,.58)}nav button.on{color:#fff}
+:root[data-theme=light] nav button{color:rgba(17,24,48,.5)}:root[data-theme=light] nav button.on{color:#fff}
+nav button b{display:block;width:25px;height:25px;font-size:0;line-height:0;margin-bottom:2px}
+nav button.on b{display:block}
+nav button b svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body><div id="app"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
 <script>
 const $=q=>document.querySelector(q),P=n=>String(n).padStart(2,'0');
@@ -190,7 +196,12 @@ const set=()=>{i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'p
 if(!i.dataset.s){i.style.transition='none';set();i.getBoundingClientRect();i.style.transition='';i.dataset.s=1}else set()}
 addEventListener('resize',()=>navSync());
 document.addEventListener('pointerdown',e=>{if(anim()==='off')return;const t=e.target.closest('.mc,.btn,.pill,.chip,.sw,nav button');if(!t)return;const r=document.createElement('i');r.className='rp';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),650)});
-const NAV=[['home','⌂','Home'],['classes','☰','Classes'],['cal','▦','Calendar'],['stats','◔','Stats'],['set','⚙','Settings']];
+const I=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
+const NAV=[['home',I('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>'),'Home'],
+['classes',I('<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z"/><path d="M12 6.5v13"/>'),'Classes'],
+['cal',I('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Calendar'],
+['stats',I('<rect x="4" y="11" width="4" height="9" rx="1.5"/><rect x="10" y="4" width="4" height="16" rx="1.5"/><rect x="16" y="8" width="4" height="12" rx="1.5"/>'),'Stats'],
+['set',I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),'Settings']];
 function render(){const y=scrollY;look();navSync();
 $('#app').className=ent?'enter':'';var E=ent;ent=0;$('#app').innerHTML={home,classes,cal:calendar,stats,set:settings}[tab]();scrollTo(0,y);last='';if(E)polish()}
 function toast(t){const e=$('#tg');e.innerHTML='<div class="g">'+t+'</div>';setTimeout(()=>e.innerHTML='',7000)}
