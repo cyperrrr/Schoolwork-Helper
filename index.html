@@ -145,6 +145,12 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:l
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--ac) 28%,transparent)}
 .sl{display:flex;align-items:center;gap:10px}.sv{min-width:38px;text-align:right;font-size:13px;color:var(--mu);font-weight:650}
 @media(max-width:899px){.g{background:color-mix(in srgb,var(--tint,#fff) var(--ga,10%),transparent)}:root[data-theme=light] .g{background:color-mix(in srgb,var(--tint,#fff) var(--gb,72%),transparent)}nav{backdrop-filter:blur(calc(var(--blur,26px)*.7)) saturate(1.6);-webkit-backdrop-filter:blur(calc(var(--blur,26px)*.7)) saturate(1.6)}}
+
+@supports not (color:color-mix(in srgb,red,blue)){
+.g{background:rgba(255,255,255,.1)}:root[data-theme=light] .g{background:rgba(255,255,255,.75)}nav{background:rgba(255,255,255,.14)}
+nav button.on,.pill.on,.btn,.cal .td,.mc.on,:root[data-theme=light] .mc.on{background:linear-gradient(135deg,#4d8dff,#8a6bff)}.btn.d{background:rgba(255,80,80,.5)}
+.mc.on svg path{stroke:#4d8dff}.chip.on{background:rgba(77,141,255,.5)}
+body::before{background:radial-gradient(60% 45% at 10% 0%,rgba(77,141,255,.4),transparent),radial-gradient(55% 45% at 100% 90%,rgba(138,107,255,.3),transparent)}}
 </style></head><body><div id="app"></div><div id="md"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
 <script>
 const $=q=>document.querySelector(q),P=n=>String(n).padStart(2,'0');
@@ -157,12 +163,12 @@ const IDS=['ss','la','sc','ma'];
 const SET0=()=>({start:'2026-12-21',deadline:'2027-05-31',h1:'12:00',h2:'14:00',days:[1,2,3,4,5],work:0,rem:true,remMin:10,theme:'dark'});
 const DEF=()=>({v:2,set:SET0(),ov:{},mv:{},ses:[],subs:Object.fromEntries(IDS.map((id,k)=>{const c=CURR[id],done={},prog={};c.d.forEach(n=>done[n]='');c.p.forEach(n=>prog[n]=1);return[id,{name:c.n,total:c.t.length,col:SUBS[k][4],done,prog,sc:Object.assign({},c.c)}]}))});
 function fix(j){const b=DEF();if(!j||!j.subs||!j.set)return b;
-if(j.v>=2){j.set=Object.assign(SET0(),j.set);['ov','mv'].forEach(k=>j[k]=j[k]||{});j.ses=j.ses||[];IDS.forEach(i=>{const s=j.subs[i]=j.subs[i]||b.subs[i];s.name=b.subs[i].name;s.total=b.subs[i].total;s.done=s.done||{};s.prog=s.prog||{};s.sc=s.sc||b.subs[i].sc});return j}
+if(j.v>=2){Object.keys(j.subs).forEach(k=>{if(!IDS.includes(k))delete j.subs[k]});j.set=Object.assign(SET0(),j.set);['ov','mv'].forEach(k=>j[k]=j[k]||{});j.ses=j.ses||[];IDS.forEach(i=>{const s=j.subs[i]=j.subs[i]||b.subs[i];s.name=b.subs[i].name;s.total=b.subs[i].total;s.done=s.done||{};s.prog=s.prog||{};s.sc=s.sc||b.subs[i].sc});return j}
 b.set=Object.assign(b.set,j.set);b.ov=j.ov||{};IDS.forEach(i=>{const o=j.subs[i];if(!o)return;if(o.col)b.subs[i].col=o.col;for(const n in o.done||{})if(o.done[n]&&!(n in b.subs[i].done)&&+n<=b.subs[i].total){b.subs[i].done[n]=o.done[n];delete b.subs[i].prog[n]}});return b}
 let mem=null;function load(){try{const r=localStorage.getItem('scc1');if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set)return fix(j)}}catch(e){}return mem||DEF()}
 let S=load(),tab='home',selSub='ss',last='',cm=(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()]})(),selD=TD(),conf=0,msg='';
 function save(){mem=S;try{localStorage.setItem('scc1',JSON.stringify(S))}catch(e){}}
-const ids=()=>Object.keys(S.subs),cnt=i=>Object.keys(S.subs[i].done).length,rem=i=>Math.max(0,S.subs[i].total-cnt(i));
+const ids=()=>IDS,cnt=i=>Object.keys(S.subs[i].done).length,rem=i=>Math.max(0,S.subs[i].total-cnt(i));
 const isStudy=s=>{if(s<S.set.start||s>S.set.deadline)return false;const o=(S.ov||{})[s];return o?o==='on':S.set.days.includes(pd(s).getDay())};
 function nextStudy(s){for(let i=0;i<500;i++){if(isStudy(s))return s;s=ad(s,1)}return null}
 function countStudy(a,b){let c=0;for(let d=a;d<=b;d=ad(d,1))if(isStudy(d))c++;return c}
