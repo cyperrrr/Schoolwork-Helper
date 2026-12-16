@@ -173,7 +173,7 @@ function sched(end){const t=TD(),first=isStudy(t)?t:nextStudy(t),out={};if(!firs
 ids().forEach(i=>{Q[i]=qs(i);dt[i]=Object.entries(S.subs[i].done).filter(e=>e[1]===t).map(e=>+e[0]).sort((a,b)=>a-b)});
 const mvl=Object.entries(S.mv||{}).map(([k,d])=>{const[i,n]=k.split(':');return{id:i,n:+n,d}}).filter(x=>S.subs[x.id]&&(!(x.n in S.subs[x.id].done)||S.subs[x.id].done[x.n]===t));
 const pend=mvl.filter(x=>!(x.n in S.subs[x.id].done)).length;
-for(let d=first;d&&d<=end;d=nextStudy(ad(d,1))){const today=d===t,left=Math.max(1,countStudy(d,S.set.deadline)),rb={},mine=mvl.filter(x=>x.d===d&&(!(x.n in S.subs[x.id].done)||(today&&S.subs[x.id].done[x.n]===t)));let tot=0;
+for(let d=first;d&&d<=end;d=nextStudy(ad(d,1))){const today=d===t||d===first,left=Math.max(1,countStudy(d,S.set.deadline)),rb={},mine=mvl.filter(x=>x.d===d&&(!(x.n in S.subs[x.id].done)||(today&&S.subs[x.id].done[x.n]===t)));let tot=0;
 ids().forEach(i=>{rb[i]=Q[i].length+(today?dt[i].length:0);tot+=rb[i]});
 const per=S.set.work>0?S.set.work:Math.ceil((tot+pend)/left),sl=Math.max(0,per-mine.length),q={},fr=[];let a=0;
 ids().forEach(i=>{const x=tot?sl*rb[i]/tot:0;q[i]=Math.min(rb[i],Math.floor(x));a+=q[i];fr.push([x-Math.floor(x),i])});
