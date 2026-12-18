@@ -153,17 +153,23 @@ nav button.on,.pill.on,.btn,.cal .td,.mc.on,:root[data-theme=light] .mc.on{backg
 body::before{background:radial-gradient(60% 45% at 10% 0%,rgba(77,141,255,.4),transparent),radial-gradient(55% 45% at 100% 90%,rgba(138,107,255,.3),transparent)}}
 .bh{color:#ffb454}.hd>summary{align-items:center}
 
-#hd{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 62%,transparent));backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--bd)}
+#hd{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--bd)}
 #hd .tm{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.05}#hd .dt{font-size:12px;color:var(--mu);font-weight:600}
 #hd .sp{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:650;background:var(--gl2);border:1px solid var(--bd);white-space:nowrap}
 #hd .sp i{width:8px;height:8px;border-radius:50%;background:var(--mu)}#hd .sp.live i{background:#34d6a0;animation:pu 1.8s infinite}
 @keyframes pu{0%{box-shadow:0 0 0 0 rgba(52,214,160,.6)}70%,100%{box-shadow:0 0 0 8px rgba(52,214,160,0)}}
 #app{padding-top:64px}.tg{top:calc(66px + env(safe-area-inset-top,0px))}
 @media(min-width:900px){#hd{padding-left:96px}}
-#hd{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none}
 .un>summary{-webkit-user-select:none;user-select:none;min-height:44px;align-items:center}.un>summary span:last-of-type{text-align:right}.un>summary::before{display:inline-block;width:14px}.un.cl>summary::before{transform:none}
 .lr{content-visibility:visible!important}
-</style></head><body><header id="hd"></header><div id="app"></div><div id="md"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
+
+.sv{position:fixed;right:12px;top:calc(60px + env(safe-area-inset-top,0px));z-index:26;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:650;background:var(--gl2);border:1px solid var(--bd);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none}
+.sv.on{opacity:1;transform:none}.sv.err{background:rgba(255,80,80,.9);color:#fff;border-color:transparent}.sv.ing{color:var(--mu)}.sv.ok{color:#34d6a0}
+#hd .sp.soon i{background:#ffb454}#md:empty{display:none}
+.mdb.in{animation:fi .22s}.mdb.in>.g{animation:mp .3s cubic-bezier(.2,.8,.2,1)}.mdb.out{animation:fo .19s forwards}.mdb.out>.g{animation:mo .19s forwards}
+@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}@keyframes mp{from{opacity:0;transform:translateY(18px) scale(.96)}}@keyframes mo{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@media(max-width:899px){#md .mdb{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.55)}}
+</style></head><body><header id="hd"></header><div id="app"></div><div id="svs" class="sv"></div><div id="md"></div><div class="tg" id="tg"></div><nav id="nav"></nav>
 <script>
 const $=q=>document.querySelector(q),P=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()),pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -177,9 +183,32 @@ const DEF=()=>({v:2,set:SET0(),ov:{},mv:{},ses:[],subs:Object.fromEntries(IDS.ma
 function fix(j){const b=DEF();if(!j||!j.subs||!j.set)return b;
 if(j.v>=2){Object.keys(j.subs).forEach(k=>{if(!IDS.includes(k))delete j.subs[k]});j.set=Object.assign(SET0(),j.set);['ov','mv'].forEach(k=>j[k]=j[k]||{});j.ses=j.ses||[];IDS.forEach(i=>{const s=j.subs[i]=j.subs[i]||b.subs[i];s.name=b.subs[i].name;s.total=b.subs[i].total;s.done=s.done||{};s.prog=s.prog||{};s.sc=s.sc||b.subs[i].sc});return j}
 b.set=Object.assign(b.set,j.set);b.ov=j.ov||{};IDS.forEach(i=>{const o=j.subs[i];if(!o)return;if(o.col)b.subs[i].col=o.col;for(const n in o.done||{})if(o.done[n]&&!(n in b.subs[i].done)&&+n<=b.subs[i].total){b.subs[i].done[n]=o.done[n];delete b.subs[i].prog[n]}});return b}
-let mem=null;function load(){try{const r=localStorage.getItem('scc1');if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set)return fix(j)}}catch(e){}return mem||DEF()}
+let mem=null,needIDB=false,fromBackup='';
+function rdj(k){try{const r=localStorage.getItem(k);if(r){const j=JSON.parse(r);if(j&&j.subs&&j.set)return j}}catch(e){}return null}
+function load(){let j=rdj('scc1');if(j){if(!(j.v>=2)){try{localStorage.setItem('scc_v1_backup',localStorage.getItem('scc1'))}catch(e){}}return fix(j)}
+j=rdj('scc1b');if(j){fromBackup='Restored your progress from the automatic backup.';return fix(j)}
+try{const raw=localStorage.getItem('scc1');if(raw)localStorage.setItem('scc_corrupt',raw)}catch(e){}
+needIDB=true;return DEF()}
 let S=load(),tab='home',selSub='ss',last='',cm=(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()]})(),selD=TD(),conf=0,msg='';
-function save(){mem=S;try{localStorage.setItem('scc1',JSON.stringify(S))}catch(e){}}
+var RS='',MF=0,lastOK=0;let svT=0,wq=Promise.resolve();
+const IDB={p:null,o(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open('scc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}}))},
+async x(m,f){const db=await this.o();if(!db)return null;return new Promise(r=>{try{const t=db.transaction('k',m);let v;f(t.objectStore('k'),x=>v=x);t.oncomplete=()=>r(v===undefined?true:v);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}})},
+put(k,v){return this.x('readwrite',s=>s.put(v,k))},del(k){return this.x('readwrite',s=>s.delete(k))},
+get(k){return this.x('readonly',(s,o)=>{const q=s.get(k);q.onsuccess=()=>o(q.result===undefined?false:q.result)})},
+keys(){return this.x('readonly',(s,o)=>{const q=s.getAllKeys();q.onsuccess=()=>o(q.result)})}};
+function ind(s){const e=$('#svs');if(!e)return;e.className='sv on '+s;e.textContent=s==='err'?'Unable to save':s==='ing'?'Saving…':'Saved';clearTimeout(ind.t);if(s==='ok')ind.t=setTimeout(()=>e.className='sv',1500)}
+function save(){if(needIDB)return;mem=S;ind('ing');let ls=true;const raw=JSON.stringify(S);
+try{const prev=localStorage.getItem('scc1');if(prev&&prev!==raw)localStorage.setItem('scc1b',prev);localStorage.setItem('scc1',raw);ls=localStorage.getItem('scc1')===raw}catch(e){ls=false}
+clearTimeout(svT);svT=setTimeout(()=>flushIDB(ls),250)}
+function flushIDB(ls){wq=wq.then(async()=>{const raw=JSON.stringify(S),d=ds(new Date()),a=await IDB.put('cur',raw);if(a&&await IDB.put('snap-'+d,raw)){const sn=((await IDB.keys())||[]).filter(k=>String(k).startsWith('snap-')&&k!=='snap-pre').sort();while(sn.length>7)await IDB.del(sn.shift())}
+if(ls||a){lastOK=Date.now();ind('ok')}else ind('err')}).catch(()=>ind('err'))}
+function boot2(){if(!needIDB){if(fromBackup)flash(fromBackup);save();return}
+IDB.get('cur').then(async r=>{let j=null;try{const o=r&&JSON.parse(r);if(o&&o.subs&&o.set)j=o}catch(e){}
+if(!j){const sn=((await IDB.keys())||[]).filter(k=>String(k).startsWith('snap-')&&k!=='snap-pre').sort().reverse();for(const k of sn){try{const o=JSON.parse(await IDB.get(k));if(o&&o.subs&&o.set){j=o;break}}catch(e){}}}
+needIDB=false;if(j){S=fix(j);flash('Restored your saved progress.')}save();render()})}
+async function loadSnaps(){const ks=((await IDB.keys())||[]).filter(k=>String(k).startsWith('snap-')&&k!=='snap-pre').sort().reverse();let o='';for(const k of ks){let n='?';try{const v=JSON.parse(await IDB.get(k));n=IDS.reduce((a,i)=>a+Object.keys((v.subs[i]||{done:{}}).done).length,0)}catch(x){}o+=`<div class="li"><span>${fm(k.slice(5),{weekday:'short',month:'short',day:'numeric'})} · ${n} done</span><button class="pill" data-rs="${k}">${RS===k?'Tap to confirm':'Restore'}</button></div>`}const e=$('#snl');if(e)e.innerHTML=o||'<div class="mu sm">Snapshots appear after your next change.</div>'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushIDB(true)});addEventListener('pagehide',()=>flushIDB(true));
+addEventListener('storage',e=>{if(e.key==='scc1'&&e.newValue){const j=rdj('scc1');if(j){S=fix(j);render()}}});
 const ids=()=>IDS,cnt=i=>Object.keys(S.subs[i].done).length,rem=i=>Math.max(0,S.subs[i].total-cnt(i));
 const isStudy=s=>{if(s<S.set.start||s>S.set.deadline)return false;const o=(S.ov||{})[s];return o?o==='on':S.set.days.includes(pd(s).getDay())};
 function nextStudy(s){for(let i=0;i<500;i++){if(isStudy(s))return s;s=ad(s,1)}return null}
@@ -280,11 +309,11 @@ return`<h1>Settings</h1><div class="pills">${[['look','Look'],['plan','Plan'],['
 <div class="li"><span>Study days</span><span>${['S','M','T','W','T','F','S'].map((x,k)=>`<button class="pill ${s.days.includes(k)?'on':''}" data-day="${k}">${x}</button>`).join(' ')}</span></div></div>
 <div class="g" data-sec="plan"><h2>Reminders</h2><div class="li"><span>Enabled</span><input type="checkbox" data-s="rem" ${s.rem?'checked':''}></div><div class="li"><span>Minutes before session</span><input type="number" min="0" max="120" data-s="remMin" value="${s.remMin}"></div>
 <div class="li"><span>Browser notifications: <b>${perm}</b></span>${perm==='default'?'<button class="btn" data-act="perm">Allow</button>':''}</div>
-<div class="mu sm">Reminders show in the app and as notifications while the app is open. Alerts when the app is fully closed need a push server, which free GitHub hosting doesn’t include. On iPhone, notifications also require the Home Screen install.</div></div>
+<div class="mu sm">Reminders show in the app and as notifications while the app is open. Alerts when the app is fully closed need a push server, which free GitHub hosting doesn’t include. On iPhone, notifications also require the Home Screen install. A real Dynamic Island Live Activity needs a native iOS app; see NATIVE-LIVE-ACTIVITY.md.</div></div>
 <div class="g" data-sec="look"><h2>Appearance</h2><div class="li"><span>Theme</span><button class="btn" data-act="theme">${s.theme==='dark'?'Switch to light':'Switch to dark'}</button></div></div>
 <div class="g" data-sec="data"><h2>Backup</h2><div class="mu sm" style="margin-bottom:6px">Copy this text to back up. Paste a backup below to restore.</div><textarea id="ex" readonly>${JSON.stringify(S)}</textarea><button class="btn" data-act="copy" style="margin-bottom:8px">Copy backup</button><textarea id="im" placeholder="Paste backup here"></textarea><button class="btn" data-act="imp">Import</button></div>
 <div class="g" data-sec="data"><h2>Add to iPhone Home Screen</h2><div class="sm">Open this page in Safari, tap Share, choose Add to Home Screen, then Add. It opens full screen without the browser bar.</div></div>
-<div class="g" data-sec="plan"><h2>Days off &amp; extra days</h2>${Object.keys(S.ov||{}).sort().map(d=>`<div class="li"><span>${fm(d,{weekday:'short',month:'short',day:'numeric'})} · ${S.ov[d]==='off'?'Day off':'Extra study day'}</span><button class="pill" data-ov="${d}|clear">Restore</button></div>`).join('')||'<div class="mu sm">None yet. Use the buttons on Home or the Calendar to take a day off.</div>'}</div><div class="g" data-sec="data"><h2>Reset</h2>${conf?'<div class="sm" style="margin-bottom:8px">This erases all progress and settings.</div><button class="btn d" data-act="reset2">Yes, erase everything</button> <button class="pill" data-act="cancel">Cancel</button>':'<button class="btn d" data-act="reset">Reset progress</button>'}</div>`}
+<div class="g" data-sec="plan"><h2>Days off &amp; extra days</h2>${Object.keys(S.ov||{}).sort().map(d=>`<div class="li"><span>${fm(d,{weekday:'short',month:'short',day:'numeric'})} · ${S.ov[d]==='off'?'Day off':'Extra study day'}</span><button class="pill" data-ov="${d}|clear">Restore</button></div>`).join('')||'<div class="mu sm">None yet. Use the buttons on Home or the Calendar to take a day off.</div>'}</div><div class="g" data-sec="data"><h2>Automatic backups</h2><div class="mu sm" style="margin-bottom:6px">Every change is saved twice on this device, with a daily snapshot kept for 7 days.${lastOK?' Last save '+new Date(lastOK).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.':''}</div><div id="snl"><div class="mu sm">Loading…</div></div></div><div class="g" data-sec="data"><h2>Reset</h2>${conf?'<div class="sm" style="margin-bottom:8px">This erases all progress and settings.</div><button class="btn d" data-act="reset2">Yes, erase everything</button> <button class="pill" data-act="cancel">Cancel</button>':'<button class="btn d" data-act="reset">Reset progress</button>'}</div>`}
 const ACC={blue:['#4d8dff','#8a6bff'],mint:['#34d6a0','#4d8dff'],pink:['#ff6fb5','#8a6bff'],orange:['#ff9f5a','#ff5f8a'],violet:['#8a6bff','#c06bff']},BG={match:0,aurora:['#2f6bff','#8a4bff'],sunset:['#ff6a3d','#c23bff'],forest:['#10b981','#0ea5e9'],mono:['#6b7280','#374151']};
 const anim=()=>S.set.anim||'full';
 function look(){const s=S.set,r=document.documentElement,a0=ACC[s.accent||'blue']||ACC.blue,a=[s.c1||a0[0],s.c2||a0[1]],b=(s.bg||'match')==='match'?a:(BG[s.bg]||BG.aurora);r.dataset.theme=s.theme;r.dataset.anim=anim();r.dataset.dense=s.dense?1:0;[['--ac',a[0]],['--ac2',a[1]],['--o1',b[0]],['--o2',b[1]],['--blur',(s.glass??26)+'px'],['--tint',s.tint||'#ffffff'],['--ga',(3+(+(s.glass??26))*.3)+'%'],['--gb',(55+(+(s.glass??26))*.7)+'%']].forEach(([k,v])=>r.style.setProperty(k,v))}
@@ -307,11 +336,13 @@ if(d.open){stU(d,false);if(fast){d.open=false;return}const h0=d.offsetHeight;d.c
 else{stU(d,true);d.open=true;fillU(d);if(fast)return;const h1=d.offsetHeight;d.style.overflow='hidden';d.ba=d.animate({height:[sh+'px',h1+'px']},{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});d.ba.onfinish=()=>{d.style.overflow='';d.ba=null}}}
 document.addEventListener('click',e=>{const sm=e.target.closest('details.un>summary');if(!sm)return;e.preventDefault();tgl(sm.parentNode)},true);
 const greet=(n=new Date())=>{const h=n.getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':h>=17&&h<21?'Good evening':'Good night'};
-function hstat(n){const t=ds(n),m=n.getHours()*60+n.getMinutes(),[a,b]=S.set.h1.split(':').map(Number),[c,d]=S.set.h2.split(':').map(Number),st=a*60+b,en=c*60+d,f=x=>x>=60?Math.floor(x/60)+'h'+(x%60?' '+x%60+'m':''):x+'m';
-if(isStudy(t))return m<st?['Starts in '+f(st-m),'']:m<en?['In session · '+f(en-m)+' left','live']:['Session done',''];const nx=nextStudy(ad(t,1));return[nx?'Day off · next '+fm(nx,{weekday:'short'}):'Day off','']}
-function hdr(){const g=greet();if(hdr.g!==g){const had=hdr.g!==undefined;hdr.g=g;if(had&&tab==='home'){render();return}}const n=new Date(),[tx,cl]=hstat(n),k=`<div><div class="tm">${n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div><div class="dt">${fm(ds(n),{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="sp ${cl}"><i></i>${tx}</div>`;if(hdr.k!==k){hdr.k=k;$('#hd').innerHTML=k}}
+function animP(pv,pb){if(anim()==='off')return;document.querySelectorAll('#app circle[stroke-dasharray]').forEach((c,k)=>{const t=c.getAttribute('stroke-dashoffset'),o=pv[k];if(o==null||o===t)return;const tr=c.style.transition;c.style.transition='none';c.setAttribute('stroke-dashoffset',o);c.getBoundingClientRect();c.style.transition=tr;requestAnimationFrame(()=>c.setAttribute('stroke-dashoffset',t))});
+document.querySelectorAll('#app .bar i').forEach((b,k)=>{const w=b.style.width,o=pb[k];if(o==null||o===w)return;b.style.transition='none';b.style.width=o;b.getBoundingClientRect();b.style.transition='';requestAnimationFrame(()=>b.style.width=w)})}
+function hstat(n){const t=ds(n),s=n.getSeconds(),m=n.getHours()*60+n.getMinutes(),[a,b]=S.set.h1.split(':').map(Number),[c,d]=S.set.h2.split(':').map(Number),st=a*60+b,en=c*60+d,f=x=>x>=60?Math.floor(x/60)+'h'+(x%60?' '+x%60+'m':''):x+'m';
+if(isStudy(t)){if(m<st){const r=(st-m)*60-s;return r<=900?['Starts in '+P(Math.floor(r/60))+':'+P(r%60),'soon']:['Starts in '+f(st-m),'']}return m<en?[f(m-st)+' in · '+f(en-m)+' left','live']:['Session done','']}const nx=nextStudy(ad(t,1));return[nx?'Day off · next '+fm(nx,{weekday:'short'}):'Day off','']}
+function hdr(){if(document.hidden)return;const g=greet();if(hdr.g!==g){const had=hdr.g!==undefined;hdr.g=g;if(had&&tab==='home'){render();return}}const n=new Date(),[tx,cl]=hstat(n),k=`<div><div class="tm">${n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div><div class="dt">${fm(ds(n),{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="sp ${cl}"><i></i>${tx}</div>`;if(hdr.k!==k){hdr.k=k;$('#hd').innerHTML=k}}
 setInterval(hdr,1000);
-let lastDay=TD();const dayCheck=()=>{if(TD()!==lastDay){lastDay=TD();render()}};setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+let lastDay=TD();const dayCheck=()=>{if(TD()!==lastDay){if(selD===lastDay){selD=TD();const q=new Date();cm=[q.getFullYear(),q.getMonth()]}lastDay=TD();render()}};setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 function flash(m){const e=$('#tg');e.innerHTML='<div class="g">'+(m||'✓ Saved')+'</div>';clearTimeout(flash.t);flash.t=setTimeout(()=>e.innerHTML='',1400)}
 ['gesturestart','gesturechange'].forEach(k=>document.addEventListener(k,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -325,33 +356,35 @@ const NAV=[['home',I('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/
 ['stats',I('<rect x="4" y="11" width="4" height="9" rx="1.5"/><rect x="10" y="4" width="4" height="16" rx="1.5"/><rect x="16" y="8" width="4" height="12" rx="1.5"/>'),'Stats'],
 ['set',I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),'Settings']];
 function render(){const y=scrollY;look();navSync();
-$('#app').className=ent?'enter':'';var E=ent;ent=0;$('#app').dataset.ss=SS;$('#app').innerHTML={home,classes,cal:calendar,stats,set:settings}[tab]();scrollTo(0,y);last='';showL();hdr();if(E)polish()}
+$('#app').className=ent?'enter':'';var E=ent;ent=0;$('#app').dataset.ss=SS;const pv=E?null:[...document.querySelectorAll('#app circle[stroke-dasharray]')].map(c=>c.getAttribute('stroke-dashoffset')),pb=E?null:[...document.querySelectorAll('#app .bar i')].map(b=>b.style.width);$('#app').innerHTML={home,classes,cal:calendar,stats,set:settings}[tab]();scrollTo(0,y);last='';showL();if(MF){const m=$('#md .mdb');if(m)m.classList.add('in');MF=0}hdr();if(pv)animP(pv,pb);if(tab==='set'&&SS==='data')loadSnaps();if(E)polish()}
 function toast(t){const e=$('#tg');e.innerHTML='<div class="g">'+t+'</div>';setTimeout(()=>e.innerHTML='',7000)}
 function setDone(i,n){const o=S.subs[i].done,c=cnt(i);n=Math.max(0,Math.min(n,S.subs[i].total));if(n>c){for(let k=1;Object.keys(o).length<n;k++)if(!(k in o))o[k]=''}else{const ks=Object.keys(o).map(Number).sort((a,b)=>b-a);for(let k=0;k<c-n;k++)delete o[ks[k]]}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-sub],[data-d],[data-cm],[data-day],[data-act],[data-acc],[data-ov],[data-ip],[data-l],[data-cv],[data-wk],[data-sd],[data-x],[data-mv],[data-mvc],[data-ss],[data-go]');if(!t)return;const D=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-tab],[data-sub],[data-d],[data-cm],[data-day],[data-act],[data-acc],[data-ov],[data-ip],[data-l],[data-cv],[data-wk],[data-sd],[data-x],[data-mv],[data-mvc],[data-ss],[data-go],[data-rs]');if(!t)return;const D=t.dataset;
 if(D.t){const[i,n]=D.t.split(':'),was=n in S.subs[i].done,rc=t.getBoundingClientRect();tog(i,+n);snd(was?'undo':'ok');if(was)flash('↺ Marked incomplete');if(!was){burst(rc,16);const p=plan();if(p.items.length&&p.items.every(x=>x.n in S.subs[x.id].done)){snd('all');burst({left:innerWidth/2,top:innerHeight/3,width:0,height:0},44);toast('<b>All done for today 🎉</b><br>Nice work.')}}return}if(D.tab){tab=D.tab;ent=1;conf=0;msg='';scrollTo(0,0);return render()}if(D.sub){selSub=D.sub;return render()}if(D.d){selD=D.d;return render()}
 if(D.cm){cm[1]+=+D.cm;if(cm[1]<0){cm[1]=11;cm[0]--}if(cm[1]>11){cm[1]=0;cm[0]++}return render()}
 if(D.day){const k=+D.day,a=S.set.days;S.set.days=a.includes(k)?a.filter(x=>x!==k):a.concat(k);save();return render()}
 if(D.ip){const[i,n]=D.ip.split(':'),p=S.subs[i].prog=S.subs[i].prog||{};if(n in p)delete p[n];else p[n]=1;save();snd('undo');return render()}
-if(D.l){LD=D.l;return render()}
-if(D.x){if(t.classList.contains('mdb')&&e.target!==t)return;LD=null;return render()}
-if(D.go){selSub=D.go;tab='classes';ent=1;scrollTo(0,0);return render()}if(D.ss){SS=D.ss;return render()}if(D.cv){CV=D.cv;return render()}
+if(D.l){LD=D.l;MF=1;return render()}
+if(D.x){if(t.classList.contains('mdb')&&e.target!==t)return;const m=$('#md .mdb');if(m&&anim()!=='off'){m.classList.add('out');setTimeout(()=>{LD=null;render()},190)}else{LD=null;render()}return}
+if(D.rs){if(RS!==D.rs){RS=D.rs;return render()}RS='';(async()=>{try{const j=JSON.parse(await IDB.get(D.rs));if(!j||!j.subs||!j.set)throw 0;await IDB.put('snap-pre',JSON.stringify(S));S=fix(j);save();flash('✓ Restored '+fm(D.rs.slice(5)));render()}catch(x){flash('Could not restore that backup')}})();return}
+if(D.go){selSub=D.go;tab='classes';ent=1;scrollTo(0,0);return render()}if(D.ss){SS=D.ss;ent=1;return render()}if(D.cv){CV=D.cv;return render()}
 if(D.wk){selD=ad(selD,+D.wk);return render()}
 if(D.sd){S.ses.splice(+D.sd,1);save();return render()}
 if(D.mv){const v=$('#mvd').value;if(!v||v<TD()||!isStudy(v)){flash('Pick an upcoming study day');return}S.mv=S.mv||{};S.mv[D.mv]=v;save();flash('✓ Moved to '+fm(v));return render()}
 if(D.mvc){delete S.mv[D.mvc];save();return render()}
 if(D.acc){S.set.accent=D.acc;delete S.set.c1;delete S.set.c2;save();return render()}if(D.ov){const[d,v]=D.ov.split('|');S.ov=S.ov||{};if(v==='clear')delete S.ov[d];else S.ov[d]=v;save();flash('✓ '+(v==='off'?'Day off set':v==='on'?'Study day added':'Restored'));return render()}const a=D.act;if(a==='theme'){S.set.theme=S.set.theme==='dark'?'light':'dark'}
 if(a==='perm'){try{Notification.requestPermission().then(render)}catch(x){}return}
-if(a==='colreset'){delete S.set.c1;delete S.set.c2;delete S.set.tint}if(a==='addses'){const x=$('#sx').value.trim();if(x)(S.ses=S.ses||[]).push({d:selD,t:x,a:$('#s1').value,b:$('#s2').value})}if(a==='copy'){try{navigator.clipboard.writeText($('#ex').value);msg='Backup copied.'}catch(x){msg='Select the text and copy it manually.'}}if(a==='reset')conf=1;if(a==='cancel')conf=0;if(a==='reset2'){S=DEF();conf=0;msg='Progress reset.'}
+if(a==='colreset'){delete S.set.c1;delete S.set.c2;delete S.set.tint}if(a==='addses'){const x=$('#sx').value.trim();if(x)(S.ses=S.ses||[]).push({d:selD,t:x,a:$('#s1').value,b:$('#s2').value})}if(a==='copy'){try{navigator.clipboard.writeText($('#ex').value);msg='Backup copied.'}catch(x){msg='Select the text and copy it manually.'}}if(a==='reset')conf=1;if(a==='cancel')conf=0;if(a==='reset2'){IDB.put('snap-pre',JSON.stringify(S));S=DEF();conf=0;msg='Progress reset.'}
 if(a==='imp'){try{const j=JSON.parse($('#im').value);if(!j||!j.subs||!j.set||!Object.values(j.subs).every(s=>s.done&&s.total>0))throw 0;S=fix(j);msg='Backup imported.'}catch(x){msg='That backup couldn’t be read. Nothing changed.'}}
 save();render()});
 document.addEventListener('change',e=>{const t=e.target,D=t.dataset;if(D.c){S.subs[D.c].col=t.value}else if(D.f){const[i,k]=D.f.split(':');const v=Math.max(0,parseInt(t.value)||0);if(k==='total'){S.subs[i].total=Math.max(1,v);setDone(i,Math.min(cnt(i),S.subs[i].total))}else setDone(i,v)}
 else if(D.s){const k=D.s;S.set[k]=t.type==='checkbox'?t.checked:(t.type==='number'||t.type==='range')?Math.max(0,parseInt(t.value)||0):t.value}
-else return;save();if(D.s==='sound')snd('ok');flash();render()});
+else return;save();if(D.s==='sound')snd('ok');render()});
 const fired={};function tick(){if(!S.set.rem)return;const n=new Date(),t=ds(n);if(!isStudy(t))return;const m=n.getHours()*60+n.getMinutes(),[h,mi]=S.set.h1.split(':').map(Number),[h2,m2]=S.set.h2.split(':').map(Number),st=h*60+mi,en=h2*60+m2,dl=Math.ceil((pd(S.set.deadline)-pd(t))/864e5);
-if(!fired[t+'a']&&m>=st-S.set.remMin&&m<st+30){fired[t+'a']=1;note('Study session at '+tf(S.set.h1),'Your lessons are ready.');if([60,30,14,7,3,1,0].includes(dl))note('Deadline: '+dl+' days left','Estimated finish '+(est().d?fm(est().d):'—'))}
-if(!fired[t+'b']&&m>=en&&m<en+30){fired[t+'b']=1;const o=plan().items.filter(x=>!(x.n in S.subs[x.id].done)).length;if(o)note('Unfinished lessons',o+' assigned lessons are still open.')}
+if(!fired[t+'a']&&m>=st-S.set.remMin&&m<st){fired[t+'a']=1;note('School starts in '+S.set.remMin+' minutes','Session begins at '+tf(S.set.h1)+'.');if([60,30,14,7,3,1,0].includes(dl))note('Deadline: '+dl+' days left','Estimated finish '+(est().d?fm(est().d):'—'))}
+if(!fired[t+'s']&&m>=st&&m<st+10){fired[t+'s']=1;note('Schoolwork Time','Scheduled for '+tf(S.set.h1)+'. Tap to open.')}
+if(!fired[t+'b']&&m>=en&&m<en+30){fired[t+'b']=1;const dn=allDates()[t]||0,o=plan().items.filter(x=>!(x.n in S.subs[x.id].done)).length;note('Session complete',dn+' lesson'+(dn===1?'':'s')+' done today'+(o?' · '+o+' still open':'')+'.')}
 if(!fired[t+'c']&&n.getDay()===5&&m>=en+5&&m<en+60){fired[t+'c']=1;const w=wk(t),mm=allDates();let c=0;for(let k=0;k<7;k++)c+=mm[ad(w,k)]||0;note('Weekly summary',c+' lessons completed this week.')}}
 function note(a,b){toast('<b>'+a+'</b><br>'+b);try{if('Notification' in window&&Notification.permission==='granted')new Notification(a,{body:b})}catch(e){}}
-save();var ent=0;setInterval(tick,20000);tick();render();if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+var ent=0;setInterval(tick,20000);tick();render();boot2();if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
